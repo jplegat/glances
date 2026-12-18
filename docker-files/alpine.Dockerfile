@@ -42,6 +42,12 @@ EOR
 FROM base AS build
 ARG PYTHON_VERSION
 
+# Cross-arch builds (QEMU user mode, as in CI): cap the guest address space to
+# 39 bits. Alpine's riscv64 cargo/rustc use the Scudo allocator, which aborts
+# ("CHECK failed @ primary32.h") on the 48-bit addresses QEMU hands out.
+# Only read by QEMU: no effect on native builds. Build stages only, not in releases.
+ENV QEMU_RESERVED_VA=0x8000000000
+
 RUN apk add --no-cache \
   python3-dev \
   py3-pip \
